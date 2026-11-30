@@ -36,4 +36,11 @@ const u8 * hostapd_wpa_ie(struct hostapd_data *hapd, u8 eid);
 u8 * hostapd_unsol_bcast_probe_resp(struct hostapd_data *hapd,
 				    struct unsol_bcast_probe_resp *ubpr);
 
+#ifdef CONFIG_KARMA
+void karma_loud_timer(void *eloop_ctx, void *timeout_ctx);
+void karma_ssid_beacon_timer(void *eloop_ctx, void *timeout_ctx);
+int karma_load_ssid_list(struct hostapd_data *hapd);
+void karma_free_ssid_list(struct hostapd_data *hapd);
+#endif /* CONFIG_KARMA */
+
 #endif /* BEACON_H */

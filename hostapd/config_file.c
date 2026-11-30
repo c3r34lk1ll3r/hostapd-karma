@@ -2337,6 +2337,34 @@ static int hostapd_config_fill(struct hostapd_config *conf,
 				   line, pos);
 			return 1;
 		}
+#ifdef CONFIG_KARMA
+	} else if (os_strcmp(buf, "karma") == 0) {
+		bss->karma = atoi(pos);
+	} else if (os_strcmp(buf, "karma_loud") == 0) {
+		bss->karma_loud = atoi(pos);
+	} else if (os_strcmp(buf, "karma_loud_interval") == 0) {
+		bss->karma_loud_interval = atoi(pos);
+	} else if (os_strcmp(buf, "karma_ssid_list_file") == 0) {
+		os_free(bss->karma_ssid_list_file);
+		bss->karma_ssid_list_file = os_strdup(pos);
+	} else if (os_strcmp(buf, "karma_mac_acl_policy") == 0) {
+		bss->karma_mac_acl_policy = atoi(pos);
+	} else if (os_strcmp(buf, "karma_mac_file") == 0) {
+		os_free(bss->karma_mac_file);
+		bss->karma_mac_file = os_strdup(pos);
+		if (hostapd_config_read_maclist(pos, &bss->karma_mac_list,
+						&bss->num_karma_mac)) {
+			wpa_printf(MSG_ERROR, "Line %d: Failed to read karma_mac_file '%s'",
+				   line, pos);
+			return 1;
+		}
+	} else if (os_strcmp(buf, "karma_eap_cred_file") == 0) {
+		os_free(bss->karma_eap_cred_file);
+		bss->karma_eap_cred_file = os_strdup(pos);
+	} else if (os_strcmp(buf, "karma_wpaout") == 0) {
+		os_free(bss->karma_wpaout);
+		bss->karma_wpaout = os_strdup(pos);
+#endif /* CONFIG_KARMA */
 	} else if (os_strcmp(buf, "wds_sta") == 0) {
 		bss->wds_sta = atoi(pos);
 	} else if (os_strcmp(buf, "start_disabled") == 0) {

@@ -3437,6 +3437,17 @@ static void handle_auth(struct hostapd_data *hapd,
 		   seq_ctrl, (fc & WLAN_FC_RETRY) ? " retry" : "",
 		   from_queue ? " (from queue)" : "");
 
+#ifdef CONFIG_KARMA
+	if (hapd->conf->karma) {
+		wpa_printf(MSG_INFO,
+			   "KARMA: Authentication request from " MACSTR
+			   " auth_alg=%d", MAC2STR(sa), auth_alg);
+		wpa_msg(hapd->msg_ctx, MSG_INFO, KARMA_AUTH
+			"sa=" MACSTR " auth_alg=%d",
+			MAC2STR(sa), auth_alg);
+	}
+#endif /* CONFIG_KARMA */
+
 #ifdef CONFIG_NO_RC4
 	if (auth_alg == WLAN_AUTH_SHARED_KEY) {
 		wpa_printf(MSG_INFO,
@@ -3984,6 +3995,21 @@ static u16 check_ssid(struct hostapd_data *hapd, struct sta_info *sta,
 {
 	if (ssid_ie == NULL)
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+
+#ifdef CONFIG_KARMA
+	if (hapd->conf->karma) {
+		wpa_printf(MSG_INFO,
+			   "KARMA: Accepting association from " MACSTR
+			   " with SSID '%s'",
+			   MAC2STR(sta->addr),
+			   wpa_ssid_txt(ssid_ie, ssid_ie_len));
+		wpa_msg(hapd->msg_ctx, MSG_INFO, KARMA_ASSOC
+			"sa=" MACSTR " ssid=%s",
+			MAC2STR(sta->addr),
+			wpa_ssid_txt(ssid_ie, ssid_ie_len));
+		return WLAN_STATUS_SUCCESS;
+	}
+#endif /* CONFIG_KARMA */
 
 	if (ssid_ie_len != hapd->conf->ssid.ssid_len ||
 	    os_memcmp(ssid_ie, hapd->conf->ssid.ssid, ssid_ie_len) != 0) {
@@ -7507,6 +7533,17 @@ static void handle_assoc_cb(struct hostapd_data *hapd,
 		       HOSTAPD_LEVEL_INFO,
 		       "associated (aid %d)",
 		       sta->aid);
+
+#ifdef CONFIG_KARMA
+	if (hapd->conf->karma) {
+		wpa_printf(MSG_INFO,
+			   "KARMA: Client " MACSTR " associated (aid %d)",
+			   MAC2STR(sta->addr), sta->aid);
+		wpa_msg(hapd->msg_ctx, MSG_INFO, KARMA_ASSOC
+			"sa=" MACSTR " aid=%d",
+			MAC2STR(sta->addr), sta->aid);
+	}
+#endif /* CONFIG_KARMA */
 
 	if (sta->flags & WLAN_STA_ASSOC)
 		new_assoc = 0;

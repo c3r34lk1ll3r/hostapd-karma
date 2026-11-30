@@ -463,6 +463,12 @@ int hostapd_link_remove(struct hostapd_data *hapd, u32 count)
 
 void hostapd_free_hapd_data(struct hostapd_data *hapd)
 {
+#ifdef CONFIG_KARMA
+	eloop_cancel_timeout(karma_loud_timer, hapd, NULL);
+	eloop_cancel_timeout(karma_ssid_beacon_timer, hapd, NULL);
+	karma_free_ssid_list(hapd);
+#endif /* CONFIG_KARMA */
+
 	os_free(hapd->probereq_cb);
 	hapd->probereq_cb = NULL;
 	hapd->num_probereq_cb = 0;
@@ -1721,6 +1727,35 @@ setup_mld:
 		wpa_printf(MSG_ERROR, "BSS Load initialization failed");
 		return -1;
 	}
+
+#ifdef CONFIG_KARMA
+	if (conf->karma) {
+		int interval_ms;
+
+		wpa_printf(MSG_INFO, "KARMA: Attack mode enabled");
+
+		if (conf->karma_loud) {
+			interval_ms = conf->karma_loud_interval > 0 ?
+				conf->karma_loud_interval : 500;
+			wpa_printf(MSG_INFO,
+				   "KARMA: Starting loud mode (interval %d ms)",
+				   interval_ms);
+			eloop_register_timeout(0, interval_ms * 1000,
+					       karma_loud_timer, hapd, NULL);
+		}
+
+		if (conf->karma_ssid_list_file) {
+			if (karma_load_ssid_list(hapd) == 0 &&
+			    hapd->karma_ssid_count > 0) {
+				wpa_printf(MSG_INFO,
+					   "KARMA: Starting SSID list beacon spoofing");
+				eloop_register_timeout(0, 100000,
+						       karma_ssid_beacon_timer,
+						       hapd, NULL);
+			}
+		}
+	}
+#endif /* CONFIG_KARMA */
 
 	if (conf->bridge[0]) {
 		/* Set explicitly configured bridge parameters that might have

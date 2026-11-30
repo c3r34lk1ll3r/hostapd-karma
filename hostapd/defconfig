@@ -422,3 +422,10 @@ CONFIG_DPP2=y
 #CONFIG_ENC_ASSOC=y
 # PMKSA caching privacy support
 #CONFIG_PMKSA_PRIVACY=y
+
+# Karma WiFi Attack support
+# Enables Karma attack features: respond to all probe requests, loud mode
+# (unsolicited probe responses), SSID list beacon spoofing, MAC whitelist/
+# blacklist filtering, and EAP credential logging.
+# WARNING: This is for authorized security testing and research only.
+#CONFIG_KARMA=y

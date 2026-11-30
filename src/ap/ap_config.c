@@ -853,6 +853,13 @@ void hostapd_config_free_bss(struct hostapd_bss_config *conf)
 	os_free(conf->erp_domain);
 	os_free(conf->accept_mac);
 	os_free(conf->deny_mac);
+#ifdef CONFIG_KARMA
+	os_free(conf->karma_ssid_list_file);
+	os_free(conf->karma_mac_file);
+	os_free(conf->karma_mac_list);
+	os_free(conf->karma_eap_cred_file);
+	os_free(conf->karma_wpaout);
+#endif /* CONFIG_KARMA */
 	os_free(conf->nas_identifier);
 	if (conf->radius) {
 		hostapd_config_free_radius(conf->radius->auth_servers,

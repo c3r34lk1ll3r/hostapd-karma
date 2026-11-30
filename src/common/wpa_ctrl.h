@@ -441,6 +441,15 @@ extern "C" {
  * parameters: sa=<STA MAC address> signal=<signal> */
 #define RX_PROBE_REQUEST "RX-PROBE-REQUEST "
 
+#ifdef CONFIG_KARMA
+/* Karma attack events */
+#define KARMA_PROBE_RESP "KARMA-PROBE-RESP "
+#define KARMA_AUTH "KARMA-AUTH "
+#define KARMA_ASSOC "KARMA-ASSOC "
+#define KARMA_EAP_IDENTITY "KARMA-EAP-IDENTITY "
+#define KARMA_EAP_CRED "KARMA-EAP-CRED "
+#endif /* CONFIG_KARMA */
+
 /* Event to indicate station's HT/VHT operation mode change information */
 #define STA_OPMODE_MAX_BW_CHANGED "STA-OPMODE-MAX-BW-CHANGED "
 #define STA_OPMODE_SMPS_MODE_CHANGED "STA-OPMODE-SMPS-MODE-CHANGED "

@@ -995,6 +995,20 @@ struct hostapd_bss_config {
 	unsigned int pmksa_caching_privacy:1;
 	unsigned int eap_using_authentication_frames:1;
 #endif /* CONFIG_ENC_ASSOC  */
+
+#ifdef CONFIG_KARMA
+	int karma;			/* 0=off, 1=on */
+	int karma_loud;			/* 0=off, 1=send unsolicited broadcast probes */
+	int karma_loud_interval;	/* loud mode interval in ms (default 500) */
+	char *karma_ssid_list_file;	/* file with SSIDs for beacon spoofing */
+	int karma_mac_acl_policy;	/* 0=blacklist, 1=whitelist */
+	char *karma_mac_file;		/* file with MAC addresses */
+	struct mac_acl_entry *karma_mac_list;
+	int num_karma_mac;
+	char *karma_eap_cred_file;	/* file to log EAP credentials */
+	char *karma_wpaout;		/* file to log WPA 4-way handshakes
+					 * (hashcat 22000 format, append) */
+#endif /* CONFIG_KARMA */
 };
 
 /**

@@ -522,6 +522,13 @@ struct hostapd_data {
 
 	u64 scan_cookie; /* Scan instance identifier for the ongoing HT40 scan
 			  */
+
+#ifdef CONFIG_KARMA
+	char **karma_ssid_list;
+	size_t *karma_ssid_lens;
+	size_t karma_ssid_count;
+	size_t karma_ssid_idx;		/* beacon rotation index */
+#endif /* CONFIG_KARMA */
 };
 
 
