@@ -1,0 +1,13 @@
+# EAP user database for karma EAP credential capture test
+#
+# Wildcard entries accept any identity for Phase 1 and Phase 2.
+# This allows any client to attempt EAP authentication, and we
+# capture their credentials in the process.
+
+# Phase 1: accept any identity, offer PEAP and TTLS
+*		PEAP,TTLS,TLS,MSCHAPV2,GTC,MD5
+
+# Phase 2 (tunnelled) users: wildcard accepts any inner identity
+# with common EAP methods - password doesn't matter since we just
+# want to capture the client's credentials before rejecting/accepting
+*		MSCHAPV2,GTC,TTLS-MSCHAPV2,TTLS-MSCHAP,TTLS-PAP,MD5	"password"	[2]
