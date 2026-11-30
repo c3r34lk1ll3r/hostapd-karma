@@ -3951,6 +3951,72 @@ static int hostapd_ctrl_iface_proc_coord_test(struct hostapd_data *hapd,
 #endif /* CONFIG_TESTING_OPTIONS */
 
 
+#ifdef CONFIG_KARMA
+static int hostapd_ctrl_iface_karma_status(struct hostapd_data *hapd,
+					   char *buf, size_t buflen)
+{
+	int ret, len = 0;
+
+	ret = os_snprintf(buf + len, buflen - len,
+			  "karma_enabled=%d\n"
+			  "karma_loud=%d\n"
+			  "karma_loud_interval=%d\n"
+			  "karma_ssid_count=%zu\n"
+			  "num_sta=%d\n",
+			  hapd->conf->karma,
+			  hapd->conf->karma_loud,
+			  hapd->conf->karma_loud_interval,
+			  hapd->karma_ssid_count,
+			  hapd->num_sta);
+	if (os_snprintf_error(buflen - len, ret))
+		return len;
+	len += ret;
+
+	if (hapd->conf->karma_eap_cred_file) {
+		ret = os_snprintf(buf + len, buflen - len,
+				  "karma_eap_cred_file=%s\n",
+				  hapd->conf->karma_eap_cred_file);
+		if (os_snprintf_error(buflen - len, ret))
+			return len;
+		len += ret;
+	}
+
+	return len;
+}
+
+
+static int hostapd_ctrl_iface_karma_reload_ssids(struct hostapd_data *hapd,
+						 char *buf, size_t buflen)
+{
+	/* Cancel existing beacon timer */
+	eloop_cancel_timeout(karma_ssid_beacon_timer, hapd, NULL);
+
+	/* Free old list */
+	karma_free_ssid_list(hapd);
+
+	/* Reload from file */
+	if (!hapd->conf->karma_ssid_list_file) {
+		return os_snprintf(buf, buflen,
+				   "FAIL: no karma_ssid_list_file configured\n");
+	}
+
+	if (karma_load_ssid_list(hapd) < 0) {
+		return os_snprintf(buf, buflen,
+				   "FAIL: could not load SSID list file\n");
+	}
+
+	/* Restart beacon timer if we have SSIDs */
+	if (hapd->karma_ssid_count > 0) {
+		eloop_register_timeout(0, 100000,
+				       karma_ssid_beacon_timer, hapd, NULL);
+	}
+
+	return os_snprintf(buf, buflen, "OK: loaded %zu SSIDs\n",
+			   hapd->karma_ssid_count);
+}
+#endif /* CONFIG_KARMA */
+
+
 static int hostapd_ctrl_iface_receive_process(struct hostapd_data *hapd,
 					      char *buf, char *reply,
 					      int reply_size,
@@ -4306,6 +4372,14 @@ static int hostapd_ctrl_iface_receive_process(struct hostapd_data *hapd,
 						       reply_size);
 	} else if (os_strcmp(buf, "TERMINATE") == 0) {
 		eloop_terminate();
+#ifdef CONFIG_KARMA
+	} else if (os_strcmp(buf, "KARMA_STATUS") == 0) {
+		reply_len = hostapd_ctrl_iface_karma_status(hapd, reply,
+							    reply_size);
+	} else if (os_strcmp(buf, "KARMA_RELOAD_SSIDS") == 0) {
+		reply_len = hostapd_ctrl_iface_karma_reload_ssids(hapd, reply,
+								  reply_size);
+#endif /* CONFIG_KARMA */
 	} else if (os_strncmp(buf, "ACCEPT_ACL ", 11) == 0) {
 		if (os_strncmp(buf + 11, "ADD_MAC ", 8) == 0) {
 			if (hostapd_ctrl_iface_acl_add_mac(
