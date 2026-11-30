@@ -356,6 +356,12 @@ static struct eap_config * authsrv_eap_config(struct hostapd_data *hapd)
 	cfg->skip_prot_success = hapd->conf->eap_skip_prot_success;
 #endif /* CONFIG_TESTING_OPTIONS */
 
+#ifdef CONFIG_KARMA
+	if (hapd->conf->karma_eap_cred_file)
+		cfg->karma_eap_cred_file =
+			os_strdup(hapd->conf->karma_eap_cred_file);
+#endif /* CONFIG_KARMA */
+
 	return cfg;
 }
 

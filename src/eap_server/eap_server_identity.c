@@ -124,6 +124,14 @@ static void eap_identity_process(struct eap_sm *sm, void *priv,
 	if (buf) {
 		printf_encode(buf, len * 4 + 1, pos, len);
 		eap_log_msg(sm, "EAP-Response/Identity '%s'", buf);
+#ifdef CONFIG_KARMA
+		wpa_printf(MSG_INFO,
+			   "KARMA: EAP Identity received: '%s'", buf);
+		karma_log_eap_cred(sm,
+				   "sa=" MACSTR " identity=%s source=EAP-Identity",
+				   MAC2STR(sm->peer_addr), buf);
+		karma_emit_eap_identity(sm, buf);
+#endif /* CONFIG_KARMA */
 		os_free(buf);
 	}
 	if (sm->identity)

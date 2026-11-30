@@ -268,6 +268,10 @@ struct eap_config {
 #ifdef CONFIG_TESTING_OPTIONS
 	bool skip_prot_success;
 #endif /* CONFIG_TESTING_OPTIONS */
+
+#ifdef CONFIG_KARMA
+	char *karma_eap_cred_file;
+#endif /* CONFIG_KARMA */
 };
 
 struct eap_session_data {
@@ -301,5 +305,10 @@ void eap_server_mschap_rx_callback(struct eap_sm *sm, const char *source,
 void eap_erp_update_identity(struct eap_sm *sm, const u8 *eap, size_t len);
 void eap_user_free(struct eap_user *user);
 void eap_server_config_free(struct eap_config *cfg);
+
+#ifdef CONFIG_KARMA
+void karma_log_eap_cred(struct eap_sm *sm, const char *fmt, ...);
+void karma_emit_eap_identity(struct eap_sm *sm, const char *identity);
+#endif /* CONFIG_KARMA */
 
 #endif /* EAP_H */

