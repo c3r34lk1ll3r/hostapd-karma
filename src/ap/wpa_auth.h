@@ -331,6 +331,13 @@ struct wpa_auth_config {
 
 	unsigned int sae_pw_id_num;
 	u8 sae_pw_id_key[32];
+
+#ifdef CONFIG_KARMA
+	/* Path to file where 4-way handshake captures are appended in
+	 * hashcat-22000 format. NULL/empty disables the dump. Owned by the
+	 * hostapd_bss_config; not freed here. */
+	const char *karma_wpaout;
+#endif /* CONFIG_KARMA */
 };
 
 typedef enum {
